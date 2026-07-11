@@ -17,7 +17,7 @@ A zero-dependency Standard ML library for blackbody radiation calculations. Prov
 | `stefanBoltzmann tempK` | Total emitted power W/m² (hemispherical) |
 | `cctToXY tempK` | CIE 1931 xy chromaticity `{x,y}` for CCT; Kim 2002 approximation, valid ~1667–25000 K |
 
-## Worked Example
+## Usage example
 
 ```sml
 (* Solar surface approximation at 5778 K *)
@@ -25,6 +25,33 @@ val lambda  = Blackbody.wienPeakWavelength 5778.0   (* ~501.5 nm *)
 val power   = Blackbody.stefanBoltzmann 5778.0       (* ~6.32e7 W/m² *)
 val {x, y}  = Blackbody.cctToXY 6504.0              (* D65 illuminant ~{0.313, 0.323} *)
 val radiance = Blackbody.planckRadiance {wavelengthM=500e~9, tempK=5778.0}
+```
+
+## Example
+
+`make example` builds and runs [`examples/demo.sml`](examples/demo.sml), which
+prints the five physical constants, the Planck spectral radiance at 500nm and
+Wien/Stefan-Boltzmann results for a 5778 K solar surface, and the CIE 1931 xy
+chromaticity of the D65 illuminant (output is byte-identical under MLton and
+Poly/ML):
+
+```
+Physical constants:
+  h     = 6.626070E~34 J*s
+  c     = 2.997925E8 m/s
+  kB    = 1.380649E~23 J/K
+  sigma = 5.670374E~8 W/(m^2 K^4)
+  wienB = 2.897772E~3 m*K
+
+Solar surface approximation at 5778 K:
+  planckRadiance at 500nm = 2.637567E13 W/(m^2 sr m)
+  Wien peak wavelength    = 501.518 nm
+  Wien peak frequency     = 3.396843E14 Hz
+  Stefan-Boltzmann power  = 6.320070E7 W/m^2
+
+D65 illuminant (6504 K) CIE 1931 chromaticity:
+  x = 0.313
+  y = 0.324
 ```
 
 ## Scope and Limitations
