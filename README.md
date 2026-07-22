@@ -1,5 +1,7 @@
 # sml-blackbody
 
+[![CI](https://github.com/sjqtentacles/sml-blackbody/actions/workflows/ci.yml/badge.svg)](https://github.com/sjqtentacles/sml-blackbody/actions/workflows/ci.yml)
+
 A zero-dependency Standard ML library for blackbody radiation calculations. Provides Planck spectral radiance, Wien displacement (wavelength and frequency), Stefan–Boltzmann total emitted power, and the Kim (2002) CIE 1931 xy chromaticity approximation for correlated color temperatures.
 
 ## API
