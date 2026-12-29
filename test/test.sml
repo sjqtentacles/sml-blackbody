@@ -39,5 +39,23 @@ struct
     val () = section "stefanBoltzmann 300K isFinite"
     val () = check "stefanBoltzmann 300K isFinite" (Real.isFinite (Blackbody.stefanBoltzmann 300.0))
 
+    (* Expected values: Planck's law with the library's own constants, evaluated
+       in 40-digit decimal arithmetic. *)
+    val () = section "planckRadiance accuracy"
+    fun planck name lam T e =
+      let val a = Blackbody.planckRadiance {wavelengthM=lam, tempK=T}
+      in check name (a > 0.0 andalso Real.isFinite a
+                     andalso Real.abs (a / e - 1.0) <= 1e~9) end
+    val () = planck "x = 1.4e-12 (Rayleigh-Jeans)" 1.0e3 1.0e7 8.278163146899e~20
+    val () = planck "x = 1.4e-17 (exp x rounds to 1)" 1.0e6 1.0e9 8.278163146905e~30
+    val () = planck "x just below 0.01" 1.0 1.44 1.186110195203e~14
+    val () = planck "x just above 0.01" 1.0 1.43 1.177832101405e~14
+    val () = planck "x = 4.98 (visible)" 500e~9 5778.0 2.637566986661e13
+    val () = planck "x just below 700" 1.0e~7 206.0 5.614318512680e~285
+    val () = planck "x just above 700" 1.0e~7 205.0 1.860608274628e~286
+    val () = planck "x = 719 (exp x overflows)" 1.0e~7 200.0 4.461677095938e~294
+    val () = check "T = 0 radiates nothing"
+               (Real.== (Blackbody.planckRadiance {wavelengthM=1.0, tempK=0.0}, 0.0))
+
   in Harness.run () end
 end
