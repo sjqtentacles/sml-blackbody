@@ -6,9 +6,25 @@ struct
   val sigma = 5.670374419e~8
   val wienB = 2.897771955e~3
 
+  (* exp x - 1 without cancellation: Taylor series where exp x is close to 1
+     (the first dropped term is below 2e-13 relative at |x| = 0.01). *)
+  fun expm1 x =
+    if Real.abs x < 0.01 then
+      x * (1.0 + x / 2.0 * (1.0 + x / 3.0 * (1.0 + x / 4.0 * (1.0 + x / 5.0))))
+    else Math.exp x - 1.0
+
   fun planckRadiance {wavelengthM=lam, tempK=T} =
-    let val x = h * c / (lam * kB * T)
-    in 2.0 * h * c * c / (Math.pow(lam, 5.0) * (Math.exp x - 1.0)) end
+    let
+      val x = h * c / (lam * kB * T)
+      val lam5 = Math.pow (lam, 5.0)
+    in
+      if x > 700.0 then
+        (* exp x nears overflow and the -1 is negligible; apply exp (~x) in two
+           halves so neither factor leaves the normal range first *)
+        let val half = Math.exp (~x / 2.0)
+        in 2.0 * h * c * c * half / lam5 * half end
+      else 2.0 * h * c * c / (lam5 * expm1 x)
+    end
 
   fun wienPeakWavelength T = wienB / T
 
